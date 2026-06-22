@@ -52,6 +52,70 @@ sketch.add(wheel)
 sketch.add(new constraints.Tangent({ line: "Axis", circle: "Wheel" }))`,
   },
   {
+    name: "Tangent Wheel on Rail",
+    slug: "tangent-wheel-on-rail",
+    code: `import { shapes, constraints, Sketch } from "@basefold/sketch"
+
+const sketch = new Sketch()
+const wheel = new shapes.Circle({
+  name: "Wheel",
+  cx: 0,
+  cy: 0,
+  radius: 35,
+})
+const rail = new shapes.Line({
+  name: "Rail",
+  x1: -80,
+  y1: 35,
+  x2: 80,
+  y2: 35,
+  length: 160,
+  horizontal: true,
+})
+const axle = new shapes.Axis({
+  name: "Axle",
+  origin: { x: 0, y: 0 },
+  direction: "x+",
+})
+
+sketch.add(wheel)
+sketch.add(rail)
+sketch.add(axle)
+sketch.add(new constraints.FixedPoint({ point: "Wheel.center", x: 0, y: 0 }))
+sketch.add(new constraints.Coincident({ point1: "Axle.start", point2: "Wheel.center" }))
+sketch.add(new constraints.FixedY({ point: "Rail.start", y: 35 }))
+sketch.add(new constraints.PointToPointDistance({ point1: "Rail.start", point2: "Rail.end", distance: 160 }))
+sketch.add(new constraints.Tangent({ line: "Rail", circle: "Wheel" }))`,
+  },
+  {
+    name: "Spaced Plates",
+    slug: "spaced-plates",
+    code: `import { shapes, constraints, Sketch } from "@basefold/sketch"
+
+const sketch = new Sketch()
+const base = new shapes.Rectangle({
+  name: "Base",
+  x: 0,
+  y: 70,
+  width: 140,
+  height: 60,
+})
+const cover = new shapes.Rectangle({
+  name: "Cover",
+  x: 0,
+  y: -30,
+  width: 140,
+  height: 40,
+})
+
+sketch.add(base)
+sketch.add(cover)
+sketch.add(new constraints.FixedPoint({ point: "Base.topLeft", x: 0, y: 70 }))
+sketch.add(new constraints.FixedX({ point: "Cover.topLeft", x: 0 }))
+sketch.add(new constraints.SpaceBetweenEdges({ edge1: "Base.bottomEdge", edge2: "Cover.topEdge", distance: 35 }))
+`,
+  },
+  {
     name: "Right Triangle + Anchor",
     slug: "right-triangle-anchor",
     code: `import { shapes, constraints, Sketch } from "@basefold/sketch"
