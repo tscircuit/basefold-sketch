@@ -1,6 +1,8 @@
+import type { GraphicsObject } from "graphics-debug"
 import type {
   BuildContext,
   Constraint,
+  ConstraintGraphicsContext,
   ConstraintSvgContext,
   Residual,
 } from "../core"
@@ -63,5 +65,50 @@ export class Tangent implements Constraint {
     const ty = (y1 + y2) / 2 - 10
 
     return `<text x="${tx}" y="${ty}" fill="#f4a261" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" text-anchor="middle">tangent</text>`
+  }
+
+  toGraphicsObject(ctx: ConstraintGraphicsContext): GraphicsObject {
+    const lineStart = ctx.resolvePoint(`${this.line}.start`)
+    const lineEnd = ctx.resolvePoint(`${this.line}.end`)
+    const circleCenter = ctx.resolvePoint(`${this.circle}.center`)
+
+    const dx = lineEnd.x - lineStart.x
+    const dy = lineEnd.y - lineStart.y
+    const len2 = dx * dx + dy * dy
+
+    if (len2 === 0) {
+      return {
+        texts: [
+          {
+            x: lineStart.x,
+            y: lineStart.y + 10,
+            text: "tangent",
+            color: "#f4a261",
+            fontSize: 11,
+            anchorSide: "bottom_center",
+          },
+        ],
+      }
+    }
+
+    const t =
+      ((circleCenter.x - lineStart.x) * dx +
+        (circleCenter.y - lineStart.y) * dy) /
+      len2
+    const tangentPoint = {
+      x: lineStart.x + dx * t,
+      y: lineStart.y + dy * t,
+    }
+
+    return {
+      arrows: [
+        {
+          start: { x: circleCenter.x, y: circleCenter.y },
+          end: tangentPoint,
+          color: "#f4a261",
+          inlineLabel: "tangent",
+        },
+      ],
+    }
   }
 }
